@@ -110,6 +110,13 @@ jobs:
         with:
           product_path: ${{ steps.build.outputs.product_path }}
 
+      - name: Verify converted component layout
+        env:
+          PRODUCT_PATH: ${{ steps.build.outputs.product_path }}
+        run: |
+          test -f "${PRODUCT_PATH}/Contents/Info.plist"
+          python3 scripts/native/resources.py verify --resources "${PRODUCT_PATH}/Contents/Resources"
+
       - name: setup keychain 
         id: keychain
         uses: miyako/4D/.github/actions/deployment-setup-keychain@v1
@@ -226,6 +233,13 @@ jobs:
         uses: miyako/4D/.github/actions/component-layout@v1
         with:
           product_path: ${{ steps.build.outputs.product_path }}
+
+      - name: Verify converted component layout
+        env:
+          PRODUCT_PATH: ${{ steps.build.outputs.product_path }}
+        run: |
+          test -f "${PRODUCT_PATH}/Contents/Info.plist"
+          python3 scripts/native/resources.py verify --resources "${PRODUCT_PATH}/Contents/Resources"
 
       - name: setup keychain 
         id: keychain

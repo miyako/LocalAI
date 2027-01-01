@@ -43,7 +43,8 @@ def dependencies(project, directory, lookup=api, downloader=download):
     """Fetch the compiled components the project declares, as the 4D dependency manager does.
 
     Only GitHub release dependencies are supported. Each must ship NAME.zip holding
-    NAME.4dbase/NAME.4DZ. Resolved release tags are printed for the build log.
+    NAME.4dbase/Contents/NAME.4DZ (or the legacy NAME.4dbase/NAME.4DZ).
+    Resolved release tags are printed for the build log.
     """
     manifest = project.parent / "Sources/dependencies.json"
     if not manifest.is_file():
@@ -77,7 +78,15 @@ def dependencies(project, directory, lookup=api, downloader=download):
                 if path.is_absolute() or ".." in path.parts or path.parts[0] != name + ".4dbase":
                     raise ValueError(f"Unexpected path in dependency archive {name}: {member}")
             content.extractall(root)
-        compiled = root / (name + ".4dbase") / (name + ".4DZ")
+        base = root / (name + ".4dbase")
+        contents = base / "Contents"
+        compiled = contents / (name + ".4DZ")
+        if compiled.is_file():
+            if not (contents / "Info.plist").is_file():
+                raise ValueError(f"Dependency archive has no Contents/Info.plist for {name}")
+        else:
+            # Older dependency releases remain readable during the migration.
+            compiled = base / (name + ".4DZ")
         if not compiled.is_file() or compiled.stat().st_size == 0:
             raise ValueError(f"Dependency archive has no compiled {name}.4DZ")
         print(f"Dependency {name}: {repository}@{release.get('tag_name')} ({version})")
