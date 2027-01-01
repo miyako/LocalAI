@@ -113,6 +113,25 @@ class DependencyTests(unittest.TestCase):
         self.assertEqual(expected.read_bytes(), b"compiled")
         self.assertIn("miyako/event@20.0.19", log)
 
+    def test_contents_layout_is_preferred_and_requires_info_plist(self):
+        self.declare({"event": {"github": "miyako/event", "version": "latest"}})
+        self.publish("miyako/event", "event", members={
+            "event.4dbase/Contents/event.4DZ": b"compiled",
+            "event.4dbase/Contents/Info.plist": b"plist",
+        })
+        components, _ = self.fetch()
+        expected = (self.work / "Components/event.4dbase/Contents/event.4DZ").resolve()
+        self.assertEqual(components, [str(expected)])
+        self.assertEqual(expected.read_bytes(), b"compiled")
+
+    def test_contents_archive_without_info_plist_is_rejected(self):
+        self.declare({"event": {"github": "miyako/event", "version": "latest"}})
+        self.publish("miyako/event", "event", members={
+            "event.4dbase/Contents/event.4DZ": b"compiled",
+        })
+        with self.assertRaisesRegex(ValueError, "Contents/Info.plist"):
+            self.fetch()
+
     def test_rejects_unsupported_or_unsafe_dependencies(self):
         cases = (
             ({"event": {"path": "../event"}}, None, "Unsupported"),

@@ -148,10 +148,12 @@ class WorkflowContractTests(unittest.TestCase):
     def test_publish_fetches_before_version_but_overlays_after_clean_versioning(self):
         text = (Path(__file__).resolve().parents[2] / ".github/workflows/publish.yml").read_text()
         for job in text.split("      - name: configure")[1:]:
-            self.assertLess(job.index("release.py prepare"), job.index("package-set-version"))
-            self.assertLess(job.index("package-set-version"), job.index("resources.py install"))
+            self.assertLess(job.index("release.py prepare"), job.index("component-version"))
+            self.assertLess(job.index("component-version"), job.index("resources.py install"))
             self.assertLess(job.index("resources.py install"), job.index("actions/build-component"))
             self.assertIn("resources.py verify --resources", job)
+            self.assertIn('test -f "${PRODUCT_PATH}/Contents/Info.plist"', job)
+            self.assertIn('resources.py verify --resources "${PRODUCT_PATH}/Contents/Resources"', job)
             self.assertNotIn("build.sh", job)
             self.assertNotIn("git add", job)
         native_workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/build-server.yml").read_text()
