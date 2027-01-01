@@ -161,6 +161,9 @@ jobs:
     runs-on: [self-hosted, macos]
     steps:
 
+      - name: Use system Python 3.12
+        run: echo "/Library/Frameworks/Python.framework/Versions/3.12/bin" >> "$GITHUB_PATH"
+
       - name: configure
         id: configure
         uses: miyako/4D/.github/actions/bash/configure@v1
@@ -169,10 +172,6 @@ jobs:
 
       - name: checkout 
         uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
 
       - name: Verify checked-in resource contract (never rebuild native server)
         env:
